@@ -1,0 +1,14 @@
+﻿const fs = require('fs');
+const path = require('path');
+global.window = global;
+require(path.join(__dirname, '..', 'js', 'glossary.js'));
+require(path.join(__dirname, '..', 'js', 'bank-default.js'));
+const G = global.GLOSSARY || [];
+const raw = global.BUILTIN_BANK;
+const B = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.questions) ? raw.questions : []);
+fs.writeFileSync(path.join(__dirname,'..','..','_terms.txt'), G.map(t => t.term + '｜' + (t.definition||'').slice(0,60)).join('\n'), 'utf8');
+fs.writeFileSync(path.join(__dirname,'..','..','_stems.txt'), B.map(q => (q.category||'') + '｜' + (q.stem||'').slice(0,70)).join('\n'), 'utf8');
+const c = {};
+B.forEach(q => { c[q.category||'?'] = (c[q.category||'?']||0)+1; });
+console.log('terms', G.length, 'bank', B.length, JSON.stringify(c));
+console.log('bankType', Array.isArray(raw) ? 'array' : typeof raw, Object.keys(raw||{}).slice(0,6));

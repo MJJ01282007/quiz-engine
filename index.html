@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-fs="2">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>刷题 · 智能题库练习系统</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ 顶栏 ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="logo">Q</span>
+      <div class="brand-txt">
+        <strong id="bankName">示例题库</strong>
+        <span id="bankMeta">0 题</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar"><i id="progressFill"></i></div>
+      <div class="progress-text" id="progressText">已答 0 / 0</div>
+    </div>
+
+    <nav class="modes" id="modes">
+      <button class="mode" data-mode="order">顺序</button>
+      <button class="mode" data-mode="random">随机</button>
+      <button class="mode" data-mode="wrong">错题本<span class="badge" id="wrongBadge">0</span></button>
+      <button class="mode" data-mode="fav">收藏<span class="badge" id="favBadge">0</span></button>
+      <button class="mode" data-mode="study" title="不判题，直接看答案和解析">背题</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btnKnow" title="知识点（按章节）">知</button>
+      <button class="icon-btn" id="btnMap" title="知识图谱">图</button>
+      <button class="icon-btn" id="btnSearch" title="搜术语与题目（Ctrl+K）">搜</button>
+      <button class="icon-btn" id="btnSheet" title="答题卡">▦</button>
+      <button class="icon-btn" id="btnMenu" title="题库与设置">⋯</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 主区域 ============ -->
+<main class="stage">
+  <div class="filters" id="filters">
+    <span class="filters-label">题型</span>
+    <div class="chips" id="typeChips"></div>
+  </div>
+
+  <div class="filters" id="filtersCh" hidden>
+    <span class="filters-label">章节</span>
+    <div class="chips" id="chapterChips"></div>
+  </div>
+
+  <section class="card" id="card">
+
+    <div class="qhead">
+      <div class="qhead-left">
+        <button class="qno" id="qNo" title="打开答题卡">第 1 题</button>
+        <span class="qtype" id="qType">单选题</span>
+        <span class="qstat" id="qStat"></span>
+      </div>
+      <button class="star" id="btnFav" title="收藏本题">☆</button>
+    </div>
+
+    <div class="qpath" id="qPath"></div>
+
+    <div class="stem" id="stem"></div>
+
+    <div class="options" id="options"></div>
+
+    <div class="verdict" id="verdict" hidden></div>
+
+    <div class="hint" id="hint" hidden></div>
+
+    <div class="actions">
+      <button class="btn primary" id="btnSubmit">提交答案</button>
+      <button class="btn" id="btnPrev">上一题</button>
+      <button class="btn" id="btnNext">下一题</button>
+      <button class="btn" id="btnAnalysis">查看解析</button>
+      <button class="btn" id="btnWrongBook">错题本</button>
+    </div>
+
+    <div class="study-ask" id="studyAsk" hidden>
+      <button class="btn primary" data-study="1">记住了</button>
+      <button class="btn danger" data-study="0">没记住</button>
+    </div>
+
+    <div class="analysis" id="analysis" hidden>
+      <div class="ana-head">
+        <span class="ana-head-txt">解析</span>
+        <span class="ana-switch" id="anaSwitch">
+          <button class="ana-sw-btn" data-ana="simple">简记</button>
+          <button class="ana-sw-btn on" data-ana="key">精析</button>
+          <button class="ana-sw-btn" data-ana="full">详解</button>
+        </span>
+        <button class="ana-fold" id="btnFold">收起</button>
+      </div>
+      <div class="ana-simple" id="anaSimple"></div>
+      <div class="ana-key" id="anaKey" hidden></div>
+      <div id="anaFull" hidden>
+<div class="ana-block">
+        <div class="ana-title"><span class="dot dot-brand"></span>整题解析</div>
+        <div class="ana-body" id="anaMain"></div>
+      </div>
+      <div class="ana-block">
+        <div class="ana-title"><span class="dot dot-muted"></span>选项分点解析</div>
+        <div class="ana-body" id="anaOptions"></div>
+      </div>
+      </div>
+      <div class="rel-kw" id="relKw" hidden></div>
+    </div>
+
+  </section>
+
+  <div class="empty" id="empty" hidden></div>
+</main>
+
+<!-- ============ 答题卡 ============ -->
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-panel">
+    <div class="sheet-head">
+      <strong>答题卡</strong>
+      <span class="sheet-legend"><i class="lg ok"></i>正确<i class="lg bad"></i>错误<i class="lg"></i>未答</span>
+      <button class="icon-btn sm" id="sheetClose">✕</button>
+    </div>
+    <div class="sheet-grid" id="sheetGrid"></div>
+  </div>
+</div>
+
+<!-- ============ 搜索面板 ============ -->
+<div class="search" id="search" hidden>
+  <div class="search-panel">
+    <div class="search-head">
+      <input id="searchInput" type="search" placeholder="搜术语、关键词、题干内容…" autocomplete="off">
+      <button class="icon-btn sm" id="searchClose">✕</button>
+    </div>
+    <div class="search-body" id="searchBody"></div>
+  </div>
+</div>
+
+<!-- ============ 关键词弹窗 ============ -->
+<div class="kwpop" id="kwpop" hidden></div>
+
+<!-- ============ 知识点面板 ============ -->
+<div class="kwpanel" id="kwpanel" hidden>
+  <div class="kwp-inner">
+    <div class="kwp-head">
+      <div class="kwp-tabs">
+        <button class="kwp-tab on" data-kwt="term">词条</button>
+        <button class="kwp-tab" data-kwt="atlas">图鉴</button>
+      </div>
+      <button class="icon-btn sm" id="kwpClose" aria-label="关闭">✕</button>
+    </div>
+    <div class="kwp-chips" id="kwpChips"></div>
+    <div class="kwp-list" id="kwpList"></div>
+    <div class="kwp-atlas" id="kwpAtlas" hidden></div>
+    <div class="kwp-foot">
+      <button class="btn danger sm" id="kwpReset">只重置答题进度</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ============ 思维导图 ============ -->
+<div class="mappanel" id="mapPanel" hidden>
+  <div class="map-head">
+    <strong>知识图谱</strong>
+    <span class="map-tip">点章节展开 · 点词条看详情 · 可拖拽缩放</span>
+    <button class="icon-btn sm" id="mapZoomOut" title="缩小">−</button>
+    <button class="icon-btn sm" id="mapZoomIn" title="放大">+</button>
+    <button class="icon-btn sm" id="mapFit" title="复位">⤢</button>
+    <button class="icon-btn sm" id="mapClose" title="关闭">✕</button>
+  </div>
+  <div class="map-stage" id="mapStage">
+    <svg class="map-svg" id="mapSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+</div>
+
+<!-- ============ 设置 / 导入弹窗 ============ -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-panel">
+    <div class="modal-head">
+      <strong id="modalTitle">题库与设置</strong>
+      <button class="icon-btn sm" id="modalClose">✕</button>
+    </div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="import">导入题库</button>
+      <button class="tab" data-tab="manage">题库管理</button>
+      <button class="tab" data-tab="data">数据</button>
+      <button class="tab" data-tab="display">显示</button>
+      <button class="tab" data-tab="help">格式说明</button>
+    </div>
+
+    <!-- 导入 -->
+    <div class="tab-body" data-body="import">
+      <p class="tip">方式一：直接粘贴从 Word 复制的题目文本，自动识别题干 / 选项 / 答案 / 解析。</p>
+      <textarea id="importText" class="textarea" placeholder="一、单选题
+1．符号 Z 表示的是（　）。
+A．抗拉强度
+B．断后伸长率
+C．冲击韧度
+D．断面收缩率
+答案：D
+[解析]：Z 代表断面收缩率……"></textarea>
+      <div class="row">
+        <button class="btn primary" id="btnParseText">解析并导入</button>
+        <button class="btn" id="btnPickFile">选择 JSON 文件</button>
+        <button class="btn ghost" id="btnTemplate">下载 JSON 模板</button>
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
+      </div>
+      <div class="result" id="importResult" hidden></div>
+    </div>
+
+    <!-- 管理 -->
+    <div class="tab-body" data-body="manage" hidden>
+      <div class="kv"><span>当前题库</span><b id="mgName">示例题库</b></div>
+      <div class="kv"><span>题目数量</span><b id="mgCount">0</b></div>
+      <div class="kv"><span>题库来源</span><b id="mgSource">内置</b></div>
+      <div class="row">
+        <button class="btn" id="btnExportBank">导出当前题库 JSON</button>
+        <button class="btn" id="btnResetBank">恢复内置示例题库</button>
+      </div>
+      <p class="tip">导入的题库保存在浏览器本地，刷新不丢失；清除浏览器数据会一并清除。</p>
+    </div>
+
+    <!-- 数据 -->
+    <div class="tab-body" data-body="data" hidden>
+      <div class="kv"><span>已答</span><b id="dsDone">0</b></div>
+      <div class="kv"><span>答对</span><b id="dsRight">0</b></div>
+      <div class="kv"><span>错题</span><b id="dsWrong">0</b></div>
+      <div class="kv"><span>收藏</span><b id="dsFav">0</b></div>
+      <div class="kv"><span>正确率</span><b id="dsRate">—</b></div>
+      <div class="kv"><span>今日已答</span><b id="dsToday">0</b></div>
+      <div class="kv"><span>待复习</span><b id="dsDue">0</b></div>
+      <div class="chapstat" id="chapStat"></div>
+      <div class="row">
+        <button class="btn" id="btnExportWrong">导出错题</button>
+        <button class="btn" id="btnResetProgress">只重置答题进度</button>
+        <button class="btn danger" id="btnResetData">重置全部数据</button>
+        <button class="btn" id="btnLog">更新日志</button>
+      </div>
+      <div class="report" id="report"></div>
+    </div>
+
+    <!-- 显示 -->
+    <div class="tab-body" data-body="display" hidden>
+      <div class="set-row">
+        <div class="set-label">正文字号</div>
+        <div class="seg" id="segFs">
+          <button class="seg-btn" data-fs="1">小</button>
+          <button class="seg-btn" data-fs="2">中</button>
+          <button class="seg-btn" data-fs="3">大</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-label">夜间模式<small>深色背景，长时间看不刺眼</small></div>
+        <div class="seg" id="segTheme">
+          <button class="seg-btn" data-theme="light">关</button>
+          <button class="seg-btn" data-theme="dark">开</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-label">答对自动下一题<small>答对后停留 0.8 秒自动翻页</small></div>
+        <div class="seg" id="segAutoNext">
+          <button class="seg-btn" data-auto="0">关</button>
+          <button class="seg-btn" data-auto="1">开</button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-label">答对后移出错题本<small>关掉则答对也保留在错题本里</small></div>
+        <div class="seg" id="segRemoveWrong">
+          <button class="seg-btn" data-rm="0">关</button>
+          <button class="seg-btn" data-rm="1">开</button>
+        </div>
+      </div>
+      <p class="tip">键盘：A–H / 1–8 选选项，Enter 提交或下一题，← → 切题，Esc 关闭浮层。</p>
+    </div>
+
+    <!-- 帮助 -->
+    <div class="tab-body" data-body="help" hidden>
+      <p class="tip">JSON 题库为数组，每题支持以下字段（必填：stem、options、answer）：</p>
+      <pre class="code">[
+  {
+    "type": "single",            // single 单选 | multiple 多选
+    "stem": "题干文本",
+    "options": [
+      { "key": "A", "text": "选项内容" },
+      { "key": "B", "text": "选项内容" }
+    ],
+    "answer": ["A"],             // 多选写 ["A","C"]
+    "analysis": "整题解析：思路与考点",
+    "optionAnalysis": {
+      "A": "A 项为何正确",
+      "B": "B 项错在哪里"
+    },
+    "keywords": [
+      {
+        "term": "关键词",
+        "definition": "定义",
+        "examPoint": "考点",
+        "pitfall": "易错点",
+        "extra": "拓展"
+      }
+    ],
+    "tags": ["硬度"],            // 预留：知识点分类
+    "difficulty": 2,             // 预留：难度 1-3
+    "category": "第一章"          // 预留：章节
+  }
+]</pre>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="js/core.js"></script>
+  <script src="js/glossary.js"></script>
+<script src="js/bank-default.js"></script>
+<script src="js/bank-demo.js"></script>
+<script src="js/figures.js"></script>
+  <script src="js/knowledge.js"></script>
+<script src="js/atlas.js"></script>
+<script src="js/app.js"></script>
+
+    <!-- 更新日志 -->
+    <div class="kwpanel logpanel" id="logPanel" hidden>
+      <div class="kwp-head">
+        <b>更新日志</b>
+        <button class="icon" id="logClose">&#215;</button>
+      </div>
+      <div class="kwp-list" id="logBody">
+        <div class="log-item">
+          <div class="log-ver">3.0</div>
+          <div class="log-txt">第 10 题配四张组织图（A 铁素体 / B 珠光体 / C 珠光体细节 / D 亚共析钢），图片全部内联，离线可看。</div>
+        </div>
+        <div class="log-item">
+          <div class="log-ver">2.9</div>
+          <div class="log-txt">第二章 8 道"相图"题接上铁碳相图（带①②③④⑤⑥标注）。根因：题库数据里从来没有图片字段，图一直在原始 Word 里。</div>
+        </div>
+        <div class="log-item">
+          <div class="log-ver">2.8</div>
+          <div class="log-txt">点章节没反应（忘挂监听）已修；章节按中文数字排序；知识词条从 158 条去重到 90 条。</div>
+        </div>
+        <div class="log-item">
+          <div class="log-ver">2.7</div>
+          <div class="log-txt">知识面板点章节自动滚到视野中间；思维导图点章节自动平移定位。</div>
+        </div>
+        <div class="log-item">
+          <div class="log-ver">2.6</div>
+          <div class="log-txt">可交互思维导图：章节可展开收起，点词条弹术语卡，拖拽平移，Ctrl+滚轮缩放。</div>
+        </div>
+        <div class="log-item">
+          <div class="log-ver">2.5</div>
+          <div class="log-txt">错题本改成连对 2 次才移出；新增「未做」筛选；题干上方显示章节和题号；数据页加待复习数。</div>
+        </div>
+        <div class="log-item">
+          <div class="log-ver">2.4</div>
+          <div class="log-txt">「本题涉及」不再显示 [object Object]（原来把对象当字符串拼了）。</div>
+        </div>
+        <div class="log-item">
+          <div class="log-ver">2.3</div>
+          <div class="log-txt">章节筛选可用；背题模式改成「记住了/没记住」；解析下方挂本题涉及的知识点；数据页加正确率和章节掌握度。</div>
+        </div>
+        <div class="log-item">
+          <div class="log-ver">2.2</div>
+          <div class="log-txt">「详解」点了没反应已修（补丁判断条件写错，事件绑定从来没执行）。</div>
+        </div>
+        <div class="log-item">
+          <div class="log-ver">2.1</div>
+          <div class="log-txt">解析分两档：简记（一句话）/ 详解（完整解析+逐项对错原因）。</div>
+        </div>
+        <div class="log-item">
+          <div class="log-ver">2.0</div>
+          <div class="log-txt">新增「知识」模块：按章节分类的知识点，点开看定义/考点/易错点/拓展；加「重置刷题进度」按钮。</div>
+        </div>
+        <div class="log-note">当前版本 3.0 · 包体 469KB（含 5 张内联配图）</div>
+      </div>
+    </div>
+
+</body>
+</html>
