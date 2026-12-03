@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>刷题 · 智能题库练习系统</title>
+<title>quiz-engine · 通用题库引擎</title>
+<meta name="description" content="一个能塞任意学科题库的纯前端刷题引擎：双击 index.html 就能用，不需要服务器、不需要账号，数据只存在浏览器本地。">
+<meta name="theme-color" content="#2563eb">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -14,9 +16,10 @@
     <div class="brand">
       <span class="logo">Q</span>
       <div class="brand-txt">
-        <strong id="bankName">示例题库</strong>
-        <span id="bankMeta">0 题</span>
+        <strong class="brand-name">quiz-engine</strong>
+        <span class="brand-sub">通用题库引擎</span>
       </div>
+      <span class="brand-bank"><b id="bankName">示例题库</b><i id="bankMeta">0 题</i></span>
     </div>
 
     <div class="progress-wrap">
@@ -41,6 +44,12 @@
     </div>
   </div>
 </header>
+
+<!-- 示例题库提示（导入自己的题库后自动消失，可手动关闭） -->
+<div class="sample-hint" id="sampleHint" hidden>
+  <span class="sample-hint-txt">当前是示例题库，点右上角「⋯」→「导入题库」，换成自己的题库。</span>
+  <button class="sample-hint-close" id="sampleHintClose" type="button" aria-label="关闭提示">✕</button>
+</div>
 
 <!-- ============ 主区域 ============ -->
 <main class="stage">
@@ -205,13 +214,13 @@
     <div class="tab-body" data-body="import">
       <p class="tip">方式一：直接粘贴从 Word 复制的题目文本，自动识别题干 / 选项 / 答案 / 解析。</p>
       <textarea id="importText" class="textarea" placeholder="一、单选题
-1．符号 Z 表示的是（　）。
-A．抗拉强度
-B．断后伸长率
-C．冲击韧度
-D．断面收缩率
-答案：D
-[解析]：Z 代表断面收缩率……"></textarea>
+1．光合作用的主要产物是（　）。
+A．氧气和有机物
+B．二氧化碳和水
+C．氮气
+D．无机盐
+答案：A
+[解析]：绿色植物利用光能，把二氧化碳和水合成有机物并放出氧气……"></textarea>
       <div class="row">
         <button class="btn primary" id="btnParseText">解析并导入</button>
         <button class="btn" id="btnPickFile">选择 JSON 文件</button>
@@ -312,9 +321,9 @@ D．断面收缩率
         "extra": "拓展"
       }
     ],
-    "tags": ["硬度"],            // 预留：知识点分类
+    "tags": ["复习方法"],          // 预留：知识点分类
     "difficulty": 2,             // 预留：难度 1-3
-    "category": "第一章"          // 预留：章节
+    "category": "示例章节 A"      // 章节/分类，也接受 chapter / 章节
   }
 ]</pre>
     </div>
@@ -341,49 +350,21 @@ D．断面收缩率
       <div class="kwp-list" id="logBody">
         <div class="log-item">
           <div class="log-ver">3.0</div>
-          <div class="log-txt">第 10 题配四张组织图（A 铁素体 / B 珠光体 / C 珠光体细节 / D 亚共析钢），图片全部内联，离线可看。</div>
-        </div>
-        <div class="log-item">
-          <div class="log-ver">2.9</div>
-          <div class="log-txt">第二章 8 道"相图"题接上铁碳相图（带①②③④⑤⑥标注）。根因：题库数据里从来没有图片字段，图一直在原始 Word 里。</div>
+          <div class="log-txt">通用化：内置题库改为 5 道通用示例题，术语库改为通用学习词条；首次打开会提示当前是示例题库。</div>
         </div>
         <div class="log-item">
           <div class="log-ver">2.8</div>
-          <div class="log-txt">点章节没反应（忘挂监听）已修；章节按中文数字排序；知识词条从 158 条去重到 90 条。</div>
-        </div>
-        <div class="log-item">
-          <div class="log-ver">2.7</div>
-          <div class="log-txt">知识面板点章节自动滚到视野中间；思维导图点章节自动平移定位。</div>
-        </div>
-        <div class="log-item">
-          <div class="log-ver">2.6</div>
-          <div class="log-txt">可交互思维导图：章节可展开收起，点词条弹术语卡，拖拽平移，Ctrl+滚轮缩放。</div>
-        </div>
-        <div class="log-item">
-          <div class="log-ver">2.5</div>
-          <div class="log-txt">错题本改成连对 2 次才移出；新增「未做」筛选；题干上方显示章节和题号；数据页加待复习数。</div>
+          <div class="log-txt">题库导入支持 Word 文本粘贴与 JSON 文件，可追加或整体替换；新增 JSON 模板下载。</div>
         </div>
         <div class="log-item">
           <div class="log-ver">2.4</div>
-          <div class="log-txt">「本题涉及」不再显示 [object Object]（原来把对象当字符串拼了）。</div>
-        </div>
-        <div class="log-item">
-          <div class="log-ver">2.3</div>
-          <div class="log-txt">章节筛选可用；背题模式改成「记住了/没记住」；解析下方挂本题涉及的知识点；数据页加正确率和章节掌握度。</div>
-        </div>
-        <div class="log-item">
-          <div class="log-ver">2.2</div>
-          <div class="log-txt">「详解」点了没反应已修（补丁判断条件写错，事件绑定从来没执行）。</div>
-        </div>
-        <div class="log-item">
-          <div class="log-ver">2.1</div>
-          <div class="log-txt">解析分两档：简记（一句话）/ 详解（完整解析+逐项对错原因）。</div>
+          <div class="log-txt">双层解析（整题 + 逐选项）与筛选；答案句自动高亮。</div>
         </div>
         <div class="log-item">
           <div class="log-ver">2.0</div>
-          <div class="log-txt">新增「知识」模块：按章节分类的知识点，点开看定义/考点/易错点/拓展；加「重置刷题进度」按钮。</div>
+          <div class="log-txt">知识词条、答题卡、错题本、收藏、章节筛选、字号与夜间模式。</div>
         </div>
-        <div class="log-note">当前版本 3.0 · 包体 469KB（含 5 张内联配图）</div>
+        <div class="log-note">当前版本 3.0 · 纯前端单页应用，无外部依赖</div>
       </div>
     </div>
 

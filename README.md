@@ -1,175 +1,193 @@
-# 工程材料刷题系统（单机版）
+# quiz-engine · 通用题库引擎
 
-双击 `start.cmd` 就能用（或直接双击 `index.html`）。纯前端，不需要联网、不需要装环境、没有广告。
-仓库不带真题数据，`bank_final.json` 只有 5 道自写示例题用于演示字段格式。
+一个能塞任意学科题库的纯前端刷题引擎：双击 `index.html` 就能用，不需要服务器、不需要账号，所有数据（进度、错题、收藏、设置）只存在你浏览器的 localStorage 里，不上传任何地方。
 
-> **关于题库**：仓库只开源**刷题引擎与界面**，不附真题数据。目录里的 `bank_final.json` 是一份结构示例（5 道自写示例题），用来演示字段格式。真题库请自备：界面里可以直接粘贴 Word 文本或导入 JSON（格式见 `docs/bank-format.md`）。
->
-> 版权说明：题目原文版权归命题者/授课教师所有，不要把自己课上拿到的题库直接推到公开仓库。
+**题库不随仓库发布。** 仓库里只有 5 道示例题，用来演示界面；想看自己的内容，用自带的导入器把题库灌进去（Word 粘文本 / JSON 文件 / 一份 JSON 模板，见下文）。
 
----
+![界面预览](docs/screenshot.png)
 
-## 一、功能
+## 功能
 
-| 分类 | 说明 |
-| --- | --- |
-| 答题 | 单题展示，点选项 → 点「提交答案」判题；快捷键 A/B/C/D 选项、1-4 选项、Enter 提交/下一题、←→ 切题 |
-| 判题 | 答对绿色高亮；答错红色标出你选的、绿色标出正确答案；多选会区分「✓ 已选 / ○ 漏选 / ✕ 误选」 |
-| 双层解析 | 整题解析（思路 + 考点）+ 每个选项独立解析（正确项给依据，错误项讲陷阱），可手动收起/展开 |
-| 解析筛选 | 选项分点解析顶部可切「全部 / 只看正确项 / 只看干扰项」，每项标出「正确答案 / 干扰项」，提交后额外标「你选了此项」 |
-| 答案句高亮 | 整题解析按句切分，命中正确答案的那句自动加浅底，扫一眼就知道重点在哪 |
-| 关键词 | 题干、选项、解析里的知识点带虚线下划线，点击弹浮层，展示 定义 / 考点 / 易错点 / 拓展，浮层不压题目，点 ✕ 或空白处关闭 |
-| 词条补充 | 弹层里遇到没收录的词，可以就地补一条（定义/考点/易错/拓展），存本机 localStorage，刷新不丢，导出题库时随题走 |
-| 模式 | 顺序刷题、随机刷题（不重复出题）、错题本、只看收藏 |
-| 进度 | 顶栏进度条 + 已答/总数；错题本模式下改显示「错题 n / 总错题」 |
-| 错题本 | 答错自动收录；答对不会重复收录；答对后可手动移出（再点一次星标/错题本按钮的逻辑见下） |
-| 收藏 | 题卡右上角星标，随时收藏/取消，顶栏「收藏」只看收藏题 |
-| 缓存 | 答题记录、错题、收藏、当前模式全部存 localStorage，刷新/关浏览器都不丢 |
-| 重置 | 设置面板「数据」页：重置刷题记录 / 清空收藏 / 清空错题 / 恢复内置题库 |
-| 导入 | 粘贴 Word 文本自动解析，或选 JSON 文件；支持追加到现有题库或整体替换 |
-| 导出 | 导出当前题库 JSON、导出错题 JSON、下载 JSON 模板 |
-| 结论条 | 提交后在选项下方直接给结果：对/错 + 正确答案 + 你选了什么，不用往下滚 |
-| 背题 | 顶栏「背题」，不判题、直接露答案和解析，连着翻 |
-| 显示 | 字号三档（小/中/大）、夜间模式、答对自动跳下一题、答对移出错题本 |
-| 手感 | 切题保留没提交的勾选；点「第 x / N 题」直接开答题卡 |
-| 题型筛选 | 题卡上方「全部 / 单选题 / 多选题 / 判断题」一排，带每类题数，和顺序/随机/错题本/收藏/背题任意组合 |
-| 搜索 | 顶栏「搜」或 `Ctrl+K`：输术语名 → 出词条卡（定义/考点/易错/拓展）；输任意词 → 同时列出题干命中的题目，点一下直接跳过去 |
-| 进度重置 | 设置 → 数据 →「只重置答题进度」，错题、收藏、设置全部保留 |
-| 统计 | 设置 → 数据 底部按题型统计：已答 / 总数 / 正确率 |
+| 能力 | 说明 |
+|---|---|
+| 题型 | 单选、多选、判断（判断题内部按 `A=正确 / B=错误` 处理） |
+| 逐选项解析 | 每个选项单独一段解析，对错原因分别写；另有整题解析 |
+| 关键词浮层 | 题干/选项里的术语自动加下划线，点开弹知识卡片（定义 / 考点 / 易错） |
+| 错题本 | 答错自动收录，重做后答对可移出；支持「错题模式」专项刷 |
+| 收藏 | 星标收藏，收藏模式单独刷 |
+| 章节筛选 | 按 `chapter` 字段生成章节胶囊，配合题型筛选使用 |
+| 题库导入 | Word 文本粘贴、JSON 文件导入（追加或替换）、JSON 模板下载 |
+| 背题模式 | 直接给答案 + 解析常驻，适合考前过一遍 |
+| 统计 | 正确率、今日答题数、章节正确率 |
+| 搜索 | 全文搜索题干、选项、解析、关键词 |
+| 显示设置 | 三档字号、夜间模式、答对自动跳下一题 |
 
-## 二、快捷键
+键盘：`1`–`9` 选项、`Enter` 提交 / 下一题、`←` `→` 上/下一题。
 
-| 键 | 作用 |
-| --- | --- |
-| `A`–`H` / `1`–`8` | 选选项（多选可多按） |
-| `Enter` / 空格 | 提交；已提交则下一题 |
-| `←` `→` | 上一题 / 下一题 |
-| `/` 或 `Ctrl+K` | 打开搜索 |
-| `Esc` | 关闭搜索、关键词弹窗、答题卡、设置面板 |
+## 快速开始
 
-## 三、目录
+1. 下载仓库（`git clone` 或直接下载 zip 解压）。
+2. 双击 `index.html`。`file://` 直接打开即可，不需要起服务。
+3. 点右上角「⋯」→「导入题库」，选一种方式把题目灌进去。
+4. 开始刷。进度自动存本地，关掉浏览器再打开还在。
 
-```
-quiz/
-├─ start.cmd              双击启动
-├─ index.html             入口（所有界面都在这一个文件里）
-├─ css/style.css          样式（极简白卡风，含手机端适配）
-├─ js/
-│  ├─ core.js             纯逻辑，无 DOM：解析、规范化、判题、关键词切分
-│  ├─ glossary.js         知识点词条库（定义/考点/易错点/拓展），可自行替换
-│  ├─ knowledge.js        知识点/章节索引
-│  ├─ bank-default.js     内置示例题库（5 道，演示字段格式；正式题库请导入）
-│  ├─ bank-demo.js        界面演示用的题面素材
-│  ├─ figures.js          图鉴图片数据（默认空，放自己的图片后才显示）
-│  ├─ atlas.js            图鉴页
-│  └─ app.js              状态、渲染、交互、本地缓存、扩展接口
-├─ tools/                 构建与自测脚本（普通使用不需要碰）
-└─ tests/core.test.js     单元测试（node --test tests/core.test.js）
+想用本地服务器（可选，功能完全一样）：
+
+```bash
+python -m http.server 8000
+# 然后浏览 http://127.0.0.1:8000/index.html
 ```
 
-答题页实拍（选项分点解析 + 筛选 + 答案句高亮）：
-
-![答题页](docs/screenshot-analysis.png)
-
-## 四、导入自己的题库
-
-### 方式一：粘文本（兼容 Word 复制）
-
-打开右上角「⋯」→「导入题库」，把题目粘进去，点「解析并导入」。识别规则：
+## 目录结构
 
 ```
-一、单选题
-1．符号 Z 一般表示的是：
-A．抗拉强度
-B．断后伸长率
-C．冲击韧度
-D．断面收缩率
-答案：D
-[解析]：Z 代表断面收缩率，是塑性指标之一……
-
-二、多选题
-1、下列属于压力加工成形方法的是：
-A 轧制
-B 拉拔
-C 自由锻
-D 模锻
-答案：ABCD
+index.html              单页入口，所有视图都在这一个文件里
+css/style.css           样式（含夜间模式、响应式）
+js/core.js              纯逻辑：判题、题库规范化、关键词分词、转义（被单元测试覆盖）
+js/app.js               界面与交互层
+js/bank-default.js      内置示例题库（5 题，可整份替换）
+js/bank-demo.js         演示题库（3 题，导入器演示用）
+js/glossary.js          内置术语词条
+js/knowledge.js         由题目和词条生成的索引数据
+js/figures.js           图鉴图片数据（空，自行填充 base64）
+js/atlas.js             图谱数据（空，自行填充）
+tests/core.test.js      单元测试（node --test）
+tools/e2e.js            e2e 回归（Edge headless）
+tools/e2e2.js           第二组 e2e 回归（夜间/字号/背题/自动跳转）
+tools/build-knowledge.js 由 bank-default.js + glossary.js 重新生成 knowledge.js
+docs/bank-format.md     题库字段完整说明
 ```
 
-- 题型小标题支持：单选题 / 单项选择题 / 多选题 / 多项选择题 / 不定项选择题 / 判断题 / 主观题
-- 选项分隔符支持 `．` `.` `、` `)` `）` `:` `：` 或空格
-- 答案行 `答案：` `正确答案：` 都认；判断题答案写 `对/错/√/×/正确/错误` 会映射到 A/B
-- 解析行 `[解析]：` `解析：` 都认，解析里再出现「答案：」不会覆盖前面的答案
-- 选择题型小标题之前的「注意事项」等说明行会被自动丢弃
-- 选项解析、关键词如果文本里没有，导入后由内置词条库在界面上自动挂载
+## 接自己的题库
 
-### 方式二：JSON
+### 1. JSON 格式
+
+顶层两个键：`name` 和 `questions`（也可以直接给一个题目数组）。
 
 ```json
 {
-  "name": "我的题库",
+  "name": "题库名称",
   "version": 1,
   "questions": [
     {
       "id": "q1",
       "type": "single",
-      "stem": "题干文字",
-      "options": [{ "key": "A", "text": "选项 A" }, { "key": "B", "text": "选项 B" }],
+      "stem": "题干文本，可以带换行\n第二行",
+      "options": [
+        { "key": "A", "text": "选项一" },
+        { "key": "B", "text": "选项二" },
+        { "key": "C", "text": "选项三" },
+        { "key": "D", "text": "选项四" }
+      ],
       "answer": ["A"],
       "analysis": "整题解析：思路 + 考点",
-      "optionAnalysis": { "A": "A 为什么对", "B": "B 错在哪" },
-      "keywords": [{ "term": "关键词", "definition": "定义", "examPoint": "考点", "pitfall": "易错点", "extra": "拓展" }],
-      "tags": ["第二章"],
-      "category": "第二章",
-      "difficulty": 2
+      "optionAnalysis": {
+        "A": "为什么对",
+        "B": "错在哪",
+        "C": "错在哪",
+        "D": "错在哪"
+      },
+      "chapter": "第一章",
+      "keywords": ["术语一", "术语二"]
     }
   ]
 }
 ```
 
-`type` 取 `single` / `multiple` / `judge`。`answer` 是字母数组，`keywords` 也接受纯字符串数组（用内置词条库补释义）。
+字段速查（完整版见 [docs/bank-format.md](docs/bank-format.md)）：
 
-## 五、自测与重建
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `id` | string | 否 | 唯一标识；缺省按顺序生成 |
+| `type` | string | 否 | `single` / `multiple` / `judge`，缺省按答案推断 |
+| `stem` | string | 是 | 题干 |
+| `options` | array | 是 | `{key, text}`，key 用 `A`–`H` |
+| `answer` | array | 是 | **永远是数组**，单选也写 `["A"]` |
+| `analysis` | string | 否 | 整题解析 |
+| `optionAnalysis` | object | 否 | 逐选项解析，键与 `options[].key` 对应 |
+| `chapter` | string | 否 | 章节名，用于筛选与统计（也接受 `category`） |
+| `keywords` | array | 否 | 字符串或 `{term, alias, definition, examPoint, pitfall, extra}` 对象 |
+| `tags` | array | 否 | 自定义标签 |
+| `difficulty` | number | 否 | `0`–`3` |
 
-```bash
-node --test tests/core.test.js     # 42 项单元测试（纯逻辑，不需要浏览器）
-node tools/e2e.js                  # 20 项主流程回归（headless Edge，自动 synth 题库）
-node tools/e2e2.js                 # 17 项交互回归（结论条/背题/字号/夜间/勾选保留/自动跳转）
-node tools/make-default.js bank_final.json js/bank-default.js   # 把 JSON 题库打包成内置题库
+### 2. Word 文本导入
+
+把 Word 里的题目复制成纯文本，粘进导入框即可，识别规则：
+
+```
+一、单选题
+1．题干文本（　）
+A．选项一
+B．选项二
+答案：A
+[解析]：解析文字
+
+二、多选题
+1、题干文本：
+A 选项一
+B 选项二
+C 选项三
+答案：AB
 ```
 
-`tools/e2e*.js` 直接驱动本机 Edge 的 headless 模式，不装任何依赖；仓库自带题库只有 5 道示例题，脚本检测到题库过小会自动换成 40 道合成题，保证随机/错题/统计类断言可测。
+- 题型小标题认：单选题 / 单项选择题 / 多选题 / 多项选择题 / 不定项选择题 / 判断题 / 主观题
+- 选项分隔符认 `．` `.` `、` `)` `）` `:` `：` 或空格
+- 答案行 `答案：` / `正确答案：` 都认；判断题的 `对/错/√/×/正确/错误` 会映射到 `A/B`
+- 解析行 `[解析]：` / `解析：` 都认
+- 切不出来的条目会在导入结果里列出来，可以改完再导一次
 
-想要一份更大的内置题库：把自己的 `bank.json` 按 `docs/bank-format.md` 生成后，跑最后一条命令覆盖 `js/bank-default.js` 即可。
+### 3. 代码接口 `QuizApp.replaceBank()`
 
-## 六、预留扩展接口
-
-`window.QuizApp` 暴露：
+页面加载后 `window.QuizApp` 可用，控制台或自己的脚本里直接调用：
 
 ```js
-QuizApp.getBank()                // 当前题库
-QuizApp.getState()               // 进度/错题/收藏/设置
-QuizApp.getCurrent()             // 当前题
-QuizApp.importQuestions(list, name)   // 代码方式追加题目
-QuizApp.replaceBank(list, name)       // 代码方式整体替换
-QuizApp.setMode('order'|'random'|'wrong'|'fav')
-QuizApp.goTo(index)
-QuizApp.grade(selectedKeys)      // 单纯判题，不写状态
-QuizApp.Extensions.on('ready'|'grade'|'exam:tick', fn)   // 事件钩子
-QuizApp.core                     // 暴露 core.js 全部纯函数
+// 整体替换题库（不清空已有进度；旧题目的进度按 id 保留）
+QuizApp.replaceBank(questions, '题库名称');
+
+// 追加题目到当前题库
+QuizApp.importQuestions(questions, '题库名称');
+
+// 其他常用
+QuizApp.getBank();        // 当前题库对象 { name, source, questions }
+QuizApp.getCurrent();     // 当前题目
+QuizApp.getState();       // { progress, wrong, fav, settings, session }
 ```
 
-预留但未实现的五个方向，接入点都已经留好：
+`replaceBank` 接受数组，也接受 `{name, questions}` 对象。传进去的题目会先过 `QCore.normalizeQuestion()` 做字段规范化，所以最简只需要 `stem` + `options` + `answer`。
 
-1. **计时模拟考试** —— 用 `Extensions.emit('exam:tick')` 驱动倒计时，交卷复用 `grade()`；题库 `difficulty` 字段可用于组卷权重。
-2. **难度标签** —— 题目已带 `difficulty`（1-3），在 `buildQueue()` 里加过滤条件即可。
-3. **知识点分类刷题** —— 题目已带 `tags` / `category`，同样在 `buildQueue()` 里按 tag 过滤。
-4. **Excel 题库导入** —— 引入 SheetJS 后把工作表读成对象数组，交给 `QuizApp.core.normalizeBank()`，校验与导入流程全部复用。
-5. **错题导出** —— `exportWrong()` 已实现基础版，可扩展成带作答痕迹的报表。
+### 4. 换掉内置示例题库
 
-## 七、数据与隐私
+- `js/bank-default.js`：改 `window.BUILTIN_BANK = { name, version, questions }`，等于换掉首屏题库。
+- `js/glossary.js`：术语条目数组，字段 `term / alias / definition / examPoint / pitfall / extra`，换成自己学科的词即可。
+- 改完 `bank-default.js` 后跑一次 `node tools/build-knowledge.js`，`js/knowledge.js` 会按章节重新生成。
+- `js/figures.js`、`js/atlas.js` 默认是空的，需要图鉴/图谱时按文件内注释填数据。
 
-所有数据只在浏览器 localStorage（键名 `quizapp.data.v2`、`quizapp.bank.v3`、`quizapp.userGloss.v1`），不上传任何服务器。
-清浏览器数据等于重置；换浏览器/换电脑不会同步。
+## 测试
 
-> 从更早版本升上来的话，`quizapp.bank.v3` 是一个新的键名，旧的内置题库缓存会被自动丢弃，不会和新版本打架。
+```bash
+node --test tests/core.test.js     # 42 项单元测试（判题/规范化/分词/转义）
+node tools/e2e.js                  # 20 项 e2e（作答/收藏/错题/随机/设置/重置）
+node tools/e2e2.js                 # 17 项 e2e（结论条/背题/字号/夜间/自动跳转）
+```
+
+e2e 需要本机装有 Microsoft Edge，脚本用 `--headless=new` 跑真实页面。
+
+## 扩展接口
+
+```js
+QuizApp.on('ready', fn)            // 题库加载完成
+QuizApp.on('submit', fn)           // 提交作答
+QuizApp.on('question', fn)         // 切题
+QuizApp.getCurrent()               // 当前题
+QuizApp.importQuestions(list, name) // 代码方式追加题目
+QuizApp.replaceBank(list, name)       // 代码方式整体替换
+```
+
+## 数据与隐私
+
+- localStorage 键名：`quizapp.data.v2`（进度/错题/收藏/设置）、`quizapp.bank.v3`（导入的题库）、`quizapp.userGloss.v1`（自定义词条）、`quizapp.hint.sample.v1`（示例提示条关闭状态）。
+- 没有任何网络请求，没有埋点，没有账号体系。换浏览器或清缓存 = 数据清零，重要题库请自己留一份 JSON。
+
+## License
+
+MIT

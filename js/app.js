@@ -8,6 +8,7 @@
   var C = window.QCore;
   var LS_DATA = 'quizapp.data.v2';
   var LS_BANK = 'quizapp.bank.v3';
+  var LS_HINT = 'quizapp.hint.sample.v1';
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -75,7 +76,7 @@
       var nb = C.normalizeBank(b.questions);
       if (nb.questions.length) {
         App.bank = {
-          name: b.name || '我的题库',
+          name: b.name || '导入题库',
           source: b.source || 'imported',
           questions: nb.questions
         };
@@ -185,6 +186,8 @@
   function cacheDom() {
     el.bankName = $('#bankName');
     el.bankMeta = $('#bankMeta');
+    el.sampleHint = $('#sampleHint');
+    el.sampleHintClose = $('#sampleHintClose');
     el.progressFill = $('#progressFill');
     el.progressText = $('#progressText');
     el.modes = $('#modes');
@@ -286,7 +289,7 @@
   }
 
 
-  // 章节名排序：第一章 < 第二章 < ... < 成形部分 < 未分类
+  // 章节名排序：第一章 < 第二章 < ... < 未分类
   function chapOrder(name) {
     var m = String(name || '').match(/第([一二三四五六七八九十]+)章/);
     if (!m) return 90;
@@ -344,7 +347,24 @@
     if (!App.session.queue.length) toast('这个题型下没有题目');
   }
 
+  /* ======================= 示例题库提示条 ======================= */
+
+  function hintDismissed() {
+    return !!safeGet(LS_HINT);
+  }
+
+  function syncSampleHint() {
+    if (!el.sampleHint) return;
+    el.sampleHint.hidden = !(App.bank.source === 'builtin' && !hintDismissed());
+  }
+
+  function dismissSampleHint() {
+    safeSet(LS_HINT, 1);
+    if (el.sampleHint) el.sampleHint.hidden = true;
+  }
+
   function renderTop() {
+    syncSampleHint();
     var total = App.bank.questions.length;
     var done = 0, right = 0;
     // 错题本 / 收藏模式下，进度按当前范围统计，避免「已答 1 / 130」看不出还剩几道错题
@@ -495,7 +515,7 @@
     el.verdict.hidden = false;
   }
 
-  /* 选项配图：题干里写「图 A / 图 B」时，把对应的组织图贴在选项下面 */
+  /* 选项配图：题干里写「图 A / 图 B」时，把对应的示意图贴在选项下面 */
   var OPT_FIG = { 'A': 'ferrite', 'B': 'pearlite', 'C': 'pearlite2', 'D': 'hypo' };
   function optFig(text) {
     var m = /图\s*([A-D\uFF21-\uFF3A])/.exec(String(text || ''));
@@ -955,7 +975,7 @@
       }).join('');
     }
     if (!terms.length && !qs.length) {
-      html = '<div class="sr-empty">没找到「' + C.escapeHtml(kw) + '」<br>换个说法试试，比如「淬火」「牌号」「焊接」</div>';
+      html = '<div class="sr-empty">没找到「' + C.escapeHtml(kw) + '」<br>换个说法试试，比如「概念」「定义」「易混点」</div>';
     }
     el.searchBody.innerHTML = html;
   }
@@ -1313,7 +1333,7 @@
   function replaceBank(list, name) {
     var nb = C.normalizeBank(list);
     if (!nb.questions.length) return { ok: false, msg: '没有可导入的有效题目' };
-    App.bank = { name: name || '我的题库', source: 'imported', questions: nb.questions };
+    App.bank = { name: name || '导入题库', source: 'imported', questions: nb.questions };
     saveBank();
     buildQueue(false);
     render();
@@ -1417,31 +1437,31 @@
   function downloadTemplate() {
     var tpl = [{
       type: 'single',
-      stem: '示例：下列哪一项属于塑性成形方法？（　）',
+      stem: '示例：下列学习方式中，最符合「主动回忆」的是（　）',
       options: [
-        { key: 'A', text: '锻造' },
-        { key: 'B', text: '砂型铸造' },
-        { key: 'C', text: '焊接' },
-        { key: 'D', text: '车削' }
+        { key: 'A', text: '合上资料，凭记忆写出要点' },
+        { key: 'B', text: '把资料再从头读一遍' },
+        { key: 'C', text: '用荧光笔把重点涂满' },
+        { key: 'D', text: '把讲义按顺序整理成电子版' }
       ],
       answer: ['A'],
-      analysis: '塑性成形依靠金属塑性使其发生塑性变形，锻造、冲压、挤压、拉拔均属此类。',
+      analysis: '主动回忆是先合上材料、主动把内容从记忆里「取」出来，再对照检查。它比重读、划线更能暴露真实缺口。',
       optionAnalysis: {
-        A: '正确。锻造是典型的塑性成形方法。',
-        B: '砂型铸造属于液态成形。',
-        C: '焊接属于连接成形。',
-        D: '车削属于切削加工。'
+        A: '正确。先取后验，是主动回忆的核心动作。',
+        B: '重读属于被动输入，容易产生「看懂了」的错觉。',
+        C: '划线只是标记位置，不产生提取练习。',
+        D: '整理属于加工材料，仍然没有从记忆中提取。'
       },
       keywords: [{
-        term: '塑性成形',
-        definition: '利用金属塑性使毛坯产生塑性变形而获得所需形状与性能的加工方法。',
-        examPoint: '与液态成形、连接成形、切削加工的区分。',
-        pitfall: '易把冲压误认为切削加工。',
-        extra: '塑性成形可使流线沿零件轮廓分布，提高承载能力。'
+        term: '主动回忆',
+        definition: '在不看材料的情况下尝试复述或写出内容，再回头核对的学习方法。',
+        examPoint: '与重读、划线、整理笔记等被动方式的区别。',
+        pitfall: '易把「读起来很熟」当成「已经记住」。',
+        extra: '配合间隔重复使用，长期保持率最高。'
       }],
-      tags: ['成形方法'],
+      tags: ['学习方法'],
       difficulty: 1,
-      category: '第一章'
+      category: '示例章节 A'
     }];
     download('题库模板.json', JSON.stringify(tpl, null, 2));
     toast('模板已下载');
@@ -1979,7 +1999,7 @@
     links.forEach(function (l) {
       if (l.y1 === rootY) return;
     });
-    nodes.unshift({ kind: 'root', label: '工程材料与成形', sub: '', x: PADX, y: rootY, w: rootW, h: rootH, data: null });
+    nodes.unshift({ kind: 'root', label: '题库知识结构', sub: '', x: PADX, y: rootY, w: rootW, h: rootH, data: null });
 
     var W = PADX + rootW + LX * 2 + NW + PADX;
     var H = Math.max(curY + PADY, rootY + 60);
@@ -2115,6 +2135,7 @@
     cacheDom();
     initGloss();
     loadAll();
+    if (el.sampleHintClose) el.sampleHintClose.addEventListener('click', dismissSampleHint);
     App.session.mode = App.data.settings.mode || 'order';
     applyDisplay();
     buildQueue(false);

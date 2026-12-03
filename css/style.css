@@ -1,5 +1,5 @@
 /* =========================================================
- * style.css — 极简学习风格
+ * quiz-engine · 通用题库引擎 — 极简学习风格
  * ========================================================= */
 :root {
   --bg: #f5f6f8;
@@ -114,6 +114,34 @@ button { cursor: pointer; }
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px;
 }
 .brand-txt span { font-size: 11.5px; color: var(--muted); }
+.brand-name { letter-spacing: .2px; }
+.brand { flex: 0 0 auto; }
+.brand-txt { flex: 0 0 auto; }
+.brand-bank {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  padding: 3px 9px; border-radius: 999px;
+  background: var(--brand-soft); color: var(--brand);
+  font-size: 11.5px; max-width: 230px; min-width: 0;
+}
+.brand-bank b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brand-bank i { font-style: normal; color: var(--muted); white-space: nowrap; }
+
+/* ---------------- 示例题库提示条 ---------------- */
+.sample-hint {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  max-width: 1080px; margin: 10px auto 0; padding: 8px 12px 8px 14px;
+  border: 1px solid #dbe6ff; background: #f2f7ff; color: #1d4ed8;
+  border-radius: 10px; font-size: 13px; line-height: 1.5;
+}
+.sample-hint[hidden] { display: none; }
+.sample-hint-txt { flex: 0 1 auto; }
+.sample-hint-close {
+  flex: 0 0 auto; border: 0; background: transparent; cursor: pointer;
+  color: #5b7cc4; font-size: 13px; line-height: 1; padding: 4px 6px; border-radius: 6px;
+}
+.sample-hint-close:hover { background: #e3edff; color: #1d4ed8; }
+html[data-theme="dark"] .sample-hint { border-color: #2c3a55; background: #1b2436; color: #9fbcff; }
+html[data-theme="dark"] .sample-hint-close:hover { background: #24314a; color: #cfe0ff; }
 
 .progress-wrap { flex: 1 1 180px; min-width: 120px; max-width: 320px; }
 .progress-bar {
@@ -497,6 +525,8 @@ button { cursor: pointer; }
   .mode { flex: 1; justify-content: center; }
   .top-actions { order: 2; }
   .brand-txt strong { max-width: 150px; }
+  .brand-bank { display: none; }
+  .sample-hint { margin: 8px 12px 0; font-size: 12.5px; align-items: flex-start; }
   .stage { padding: 14px 12px 70px; }
   .card { padding: 20px 16px 18px; border-radius: 16px; }
   .stem { font-size: 16px; }
