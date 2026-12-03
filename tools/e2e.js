@@ -4,7 +4,9 @@ const { spawn } = require('child_process');
 const os = require('os');
 
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const URL = 'file:///C:/Users/MENG/Documents/deepseek-harness/default-workspace/quiz/index.html';
+const path = require('path');
+const URL = require('url').pathToFileURL(
+  path.join(__dirname, '..', 'index.html')).href;
 const PORT = 9500 + Math.floor(Math.random() * 300);
 
 const child = spawn(EDGE, [
@@ -19,6 +21,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const SCRIPT = `(() => {
   const R = [];
+  // 仓库自带的是 5 道示例题；随机/覆盖类断言需要更大的题库，先换成一组合成题
+  try {
+    if (window.QuizApp && QuizApp.getBank && QuizApp.getBank().questions.length < 30) {
+      var GEN = [];
+      for (var gi = 0; gi < 40; gi++) {
+        GEN.push({ id: 'g' + gi, type: 'single', stem: '测试题 ' + (gi + 1) + '：下列哪一项正确？',
+          options: [{ key: 'A', text: '甲' }, { key: 'B', text: '乙' }, { key: 'C', text: '丙' }, { key: 'D', text: '丁' }],
+          answer: ['C'], analysis: '测试解析 ' + (gi + 1) + '。',
+          optionAnalysis: { A: '正确', B: '错在乙', C: '错在丙', D: '错在丁' },
+          keywords: [], tags: ['测试'], category: '测试', difficulty: 1 });
+      }
+      QuizApp.replaceBank(GEN, '合成题库（测试）');
+    }
+  } catch (e) {}
   const ok = (name, pass, info) => R.push({ name: name, pass: !!pass, info: info === undefined ? '' : String(info) });
   const q = (s) => document.querySelector(s);
   const qa = (s) => Array.prototype.slice.call(document.querySelectorAll(s));
@@ -165,7 +181,7 @@ const SCRIPT = `(() => {
   const resetRes = await send('Runtime.evaluate', {
     expression: `(() => {
       const btns = [...document.querySelectorAll('button')];
-      const r = btns.find(b => /重置/.test(b.textContent));
+      const r = btns.find(b => /重置刷题记录|重置全部|清空全部/.test(b.textContent));
       if (!r) return 'no-reset-btn';
       r.click();
       return 'clicked';
@@ -182,6 +198,7 @@ const SCRIPT = `(() => {
   const resetOk = av.fav === '0' && av.wrong === '0';
   rows.push({ name: '重置数据后收藏/错题清零', pass: resetOk, info: JSON.stringify(av) });
   if (!resetOk) fail++;
+  rows.filter(r => !r.pass).forEach(r => console.log('FAIL ', r.name, r.info || ''));
   console.log(`${rows.length - fail}/${rows.length} 通过（含持久化与重置）`);
   ws.close();
   child.kill();

@@ -16,7 +16,10 @@
 | 答题 | 单题展示，点选项 → 点「提交答案」判题；快捷键 A/B/C/D 选项、1-4 选项、Enter 提交/下一题、←→ 切题 |
 | 判题 | 答对绿色高亮；答错红色标出你选的、绿色标出正确答案；多选会区分「✓ 已选 / ○ 漏选 / ✕ 误选」 |
 | 双层解析 | 整题解析（思路 + 考点）+ 每个选项独立解析（正确项给依据，错误项讲陷阱），可手动收起/展开 |
+| 解析筛选 | 选项分点解析顶部可切「全部 / 只看正确项 / 只看干扰项」，每项标出「正确答案 / 干扰项」，提交后额外标「你选了此项」 |
+| 答案句高亮 | 整题解析按句切分，命中正确答案的那句自动加浅底，扫一眼就知道重点在哪 |
 | 关键词 | 题干、选项、解析里的知识点带虚线下划线，点击弹浮层，展示 定义 / 考点 / 易错点 / 拓展，浮层不压题目，点 ✕ 或空白处关闭 |
+| 词条补充 | 弹层里遇到没收录的词，可以就地补一条（定义/考点/易错/拓展），存本机 localStorage，刷新不丢，导出题库时随题走 |
 | 模式 | 顺序刷题、随机刷题（不重复出题）、错题本、只看收藏 |
 | 进度 | 顶栏进度条 + 已答/总数；错题本模式下改显示「错题 n / 总错题」 |
 | 错题本 | 答错自动收录；答对不会重复收录；答对后可手动移出（再点一次星标/错题本按钮的逻辑见下） |
@@ -53,13 +56,20 @@ quiz/
 ├─ css/style.css          样式（极简白卡风，含手机端适配）
 ├─ js/
 │  ├─ core.js             纯逻辑，无 DOM：解析、规范化、判题、关键词切分
-│  ├─ glossary.js         90 条知识点词条（定义/考点/易错点/拓展）
-│  ├─ bank-default.js     内置题库（由 tools/make-default.js 生成，勿手改）
-│  ├─ bank-demo.js        26 道示例题（内置题库缺失时兜底）
+│  ├─ glossary.js         知识点词条库（定义/考点/易错点/拓展），可自行替换
+│  ├─ knowledge.js        知识点/章节索引
+│  ├─ bank-default.js     内置示例题库（5 道，演示字段格式；正式题库请导入）
+│  ├─ bank-demo.js        界面演示用的题面素材
+│  ├─ figures.js          图鉴图片数据（默认空，放自己的图片后才显示）
+│  ├─ atlas.js            图鉴页
 │  └─ app.js              状态、渲染、交互、本地缓存、扩展接口
 ├─ tools/                 构建与自测脚本（普通使用不需要碰）
 └─ tests/core.test.js     单元测试（node --test tests/core.test.js）
 ```
+
+答题页实拍（选项分点解析 + 筛选 + 答案句高亮）：
+
+![答题页](docs/screenshot-analysis.png)
 
 ## 四、导入自己的题库
 
@@ -122,14 +132,15 @@ D 模锻
 ## 五、自测与重建
 
 ```bash
-node --test tests/core.test.js     # 42 项单元测试
-node tools/e2e.js                  # 20 项主流程回归（headless Edge）
-node tools/e2e2.js                 # 17 项新交互回归（结论条/背题/字号/夜间/勾选保留/自动跳转）
-node tools/e2e3.js                 # 17 项回归（题型筛选/搜索/只重置进度）
-node tools/make-default.js bank_final.json js/bank-default.js   # 题库重建后打包
+node --test tests/core.test.js     # 42 项单元测试（纯逻辑，不需要浏览器）
+node tools/e2e.js                  # 20 项主流程回归（headless Edge，自动 synth 题库）
+node tools/e2e2.js                 # 17 项交互回归（结论条/背题/字号/夜间/勾选保留/自动跳转）
+node tools/make-default.js bank_final.json js/bank-default.js   # 把 JSON 题库打包成内置题库
 ```
 
-题库原始数据链路：`题库/*.docx` → `tools/docx2txt.py` → `bank_raw.txt` → `tools/build-bank.js` → `bank_import.json` → 补写选项解析 → `bank_final.json` → `make-default.js` → `js/bank-default.js`。
+`tools/e2e*.js` 直接驱动本机 Edge 的 headless 模式，不装任何依赖；仓库自带题库只有 5 道示例题，脚本检测到题库过小会自动换成 40 道合成题，保证随机/错题/统计类断言可测。
+
+想要一份更大的内置题库：把自己的 `bank.json` 按 `docs/bank-format.md` 生成后，跑最后一条命令覆盖 `js/bank-default.js` 即可。
 
 ## 六、预留扩展接口
 
@@ -158,5 +169,7 @@ QuizApp.core                     // 暴露 core.js 全部纯函数
 
 ## 七、数据与隐私
 
-所有数据只在浏览器 localStorage（键名 `quizapp.data.v2`、`quizapp.bank.v2`），不上传任何服务器。
+所有数据只在浏览器 localStorage（键名 `quizapp.data.v2`、`quizapp.bank.v3`、`quizapp.userGloss.v1`），不上传任何服务器。
 清浏览器数据等于重置；换浏览器/换电脑不会同步。
+
+> 从更早版本升上来的话，`quizapp.bank.v3` 是一个新的键名，旧的内置题库缓存会被自动丢弃，不会和新版本打架。

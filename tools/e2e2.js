@@ -4,7 +4,9 @@ const { spawn } = require('child_process');
 const os = require('os');
 
 const EDGE = 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
-const URL = 'file:///C:/Users/MENG/Documents/deepseek-harness/default-workspace/quiz/index.html';
+const path = require('path');
+const URL = require('url').pathToFileURL(
+  path.join(__dirname, '..', 'index.html')).href;
 const PORT = 9800 + Math.floor(Math.random() * 150);
 
 const child = spawn(EDGE, [

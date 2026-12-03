@@ -804,3 +804,25 @@ html[data-theme="dark"] .ana-title { color: #9aa3b2; }
 .atl-zn b{flex:0 0 26px;color:#7c3aed}
 .atl-zn span{flex:1;color:var(--txt,#374151)}
 .atl-tip{margin-top:10px;padding:8px 10px;background:#fffbeb;border-radius:8px;color:#92400e;font-size:12.5px;line-height:1.6}
+
+/* ===== 选项分点解析：标签 / 筛选 / 高亮 ===== */
+.oa-filter{margin-left:auto;display:inline-flex;gap:4px}
+.oa-f-btn{font:inherit;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#9aa1ad;cursor:pointer}
+.oa-f-btn.on{background:rgba(88,166,255,.16);border-color:rgba(88,166,255,.5);color:#8ec5ff}
+.oa-tag{display:block;font-style:normal;font-size:11px;letter-spacing:.3px;margin-bottom:2px;opacity:.8}
+.opt-ana-item{border-left:2px solid transparent;padding-left:8px}
+.opt-ana-item.is-right{border-left-color:rgba(78,201,160,.55)}
+.opt-ana-item.is-wrong{border-left-color:rgba(224,115,109,.38)}
+.opt-ana-item.is-right .oa-tag{color:#4ec9a0}
+.opt-ana-item.is-wrong .oa-tag{color:#e0736d}
+.opt-ana-item.picked-wrong{background:rgba(224,115,109,.07)}
+.opt-ana-item.picked-right{background:rgba(78,201,160,.07)}
+.ana-hit{background:rgba(255,213,79,.12);border-radius:4px;box-shadow:0 0 0 2px rgba(255,213,79,.12)}
+/* ===== 词条补充/编辑 ===== */
+.kw-empty{font-size:12px;color:#9aa1ad;line-height:1.65;margin:2px 0 8px}
+.kw-foot{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.kw-edit,.kw-save,.kw-cancel{font:inherit;font-size:12px;padding:5px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#c9d1d9;cursor:pointer}
+.kw-save{background:rgba(88,166,255,.18);border-color:rgba(88,166,255,.5);color:#8ec5ff}
+.kw-ef{display:block;margin:8px 0}
+.kw-ef span{display:block;font-size:11px;color:#9aa1ad;margin-bottom:3px}
+.kw-ef textarea{width:100%;box-sizing:border-box;font:inherit;font-size:12.5px;line-height:1.6;padding:6px 8px;border-radius:8px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.25);color:#e6edf3;resize:vertical}

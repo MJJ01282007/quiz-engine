@@ -7,7 +7,7 @@
 
   var C = window.QCore;
   var LS_DATA = 'quizapp.data.v2';
-  var LS_BANK = 'quizapp.bank.v2';
+  var LS_BANK = 'quizapp.bank.v3';
 
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
@@ -30,7 +30,7 @@
       }
     },
     session: { mode: 'order', queue: [], pos: 0, picks: {}, typeFilter: 'all', chapterFilter: 'all', undoneOnly: false },
-    view: { submitted: false, expanded: false, selected: [] },
+    view: { submitted: false, expanded: false, selected: [], oaFilter: 'all' },
     kwOpen: null
   };
 
@@ -646,24 +646,64 @@
     }).join('');
   }
 
+  /* 整题解析：按句渲染，含正确答案的句子加浅底高亮，便于扫读 */
+  function renderAnaMain(q) {
+    if (!q.analysis) return '<span class="empty-ana">本题未提供整题解析</span>';
+    var kws = kwList(q);
+    var ansWords = [];
+    (q.options || []).forEach(function (o) {
+      if (q.answer.indexOf(o.key) !== -1 && o.text) ansWords.push(String(o.text));
+    });
+    var sents = String(q.analysis).match(/[^。；;\n]+[。；;\n]?/g) || [String(q.analysis)];
+    return sents.map(function (s) {
+      var hit = false;
+      for (var i = 0; i < ansWords.length; i++) {
+        var w = ansWords[i];
+        if (w && w.length >= 2 && s.indexOf(w) !== -1) { hit = true; break; }
+      }
+      var inner = C.renderKeywordHtml(s, kws);
+      return hit ? '<span class="ana-hit">' + inner + '</span>' : inner;
+    }).join('');
+  }
+
+  /* 选项分点解析：按「全部 / 只看正确项 / 只看干扰项」筛选，并标出自己选的那项 */
+  function renderOptAnalysis(q) {
+    var box = $('#anaOptions');
+    if (!box) return;
+    var f = App.view.oaFilter || 'all';
+    var picked = (App.view.selected || []).slice();
+    var rows = (q.options || []).map(function (o) {
+      var isAns = q.answer.indexOf(o.key) !== -1;
+      if (f === 'right' && !isAns) return '';
+      if (f === 'wrong' && isAns) return '';
+      var chosen = picked.indexOf(o.key) !== -1;
+      var txt = q.optionAnalysis && q.optionAnalysis[o.key];
+      var cls = 'opt-ana-item' + (isAns ? ' is-right' : ' is-wrong');
+      if (App.view.submitted && chosen) cls += isAns ? ' picked-right' : ' picked-wrong';
+      var mine = (App.view.submitted && chosen) ? (isAns ? ' · 你选对了' : ' · 你选了此项') : '';
+      return '<div class="' + cls + '">' +
+        '<span class="oa-key ' + (isAns ? 'ok' : 'bad') + '">' + C.escapeHtml(o.key) + '</span>' +
+        '<span class="oa-txt"><i class="oa-tag">' + (isAns ? '正确答案' : '干扰项') + mine + '</i>' +
+        (txt ? C.renderKeywordHtml(txt, kwList(q)) : '<span class="empty-ana">本题未提供该项解析</span>') +
+        '</span></div>';
+    }).join('');
+    box.innerHTML = rows || '<span class="empty-ana">这一档没有内容</span>';
+    var fbox = $('#oaFilter');
+    if (fbox) {
+      Array.prototype.forEach.call(fbox.querySelectorAll('.oa-f-btn'), function (b) {
+        b.classList.toggle('on', b.getAttribute('data-oaf') === f);
+      });
+    }
+  }
+
   function renderAnalysis(q) {
     renderSimpleAna(q);
     renderKeyAna(q);
     renderRelatedKw(q);
     setAnaMode(App.view.anaMode || 'key');
 
-    el.anaMain.innerHTML = q.analysis
-      ? C.renderKeywordHtml(q.analysis, kwList(q))
-      : '<span class="empty-ana">本题未提供整题解析</span>';
-
-    el.anaOptions.innerHTML = q.options.map(function (o) {
-      var isAns = q.answer.indexOf(o.key) !== -1;
-      var txt = q.optionAnalysis && q.optionAnalysis[o.key];
-      return '<div class="opt-ana-item">' +
-        '<span class="oa-key ' + (isAns ? 'ok' : 'bad') + '">' + o.key + '</span>' +
-        '<span class="oa-txt">' + (txt ? C.renderKeywordHtml(txt, kwList(q)) : '<span class="empty-ana">本题未提供该项解析</span>') + '</span>' +
-        '</div>';
-    }).join('');
+    el.anaMain.innerHTML = renderAnaMain(q);
+    renderOptAnalysis(q);
 
     el.analysis.hidden = !App.view.expanded;
     el.btnAnalysis.textContent = App.view.expanded ? '收起解析' : '查看解析';
@@ -1034,6 +1074,16 @@
 
   /* ======================= 关键词弹窗 ======================= */
 
+  /* 本机词条：用户自己补的释义，只存 localStorage，不写回题库文件 */
+  var LS_GLOSS = 'quizapp.userGloss.v1';
+  var UserGloss = {};
+
+  function loadUserGloss() {
+    var o = safeGet(LS_GLOSS);
+    UserGloss = (o && typeof o === 'object') ? o : {};
+  }
+  function saveUserGloss() { safeSet(LS_GLOSS, UserGloss || {}); }
+
   function kwData(term) {
     var q = current();
     if (q && q.keywords) {
@@ -1055,8 +1105,16 @@
   var GlossMap = null, GlossList = [];
 
   function initGloss() {
-    var g = (typeof window !== 'undefined' && window.GLOSSARY) || null;
-    if (!g || !g.length) return;
+    loadUserGloss();
+    var g = ((typeof window !== 'undefined' && window.GLOSSARY) || []).slice();
+    Object.keys(UserGloss).forEach(function (t) {
+      var e = UserGloss[t];
+      if (e && (e.definition || e.examPoint || e.pitfall || e.extra)) {
+        g.push({ term: t, alias: e.alias || [], definition: e.definition,
+                 examPoint: e.examPoint, pitfall: e.pitfall, extra: e.extra, user: 1 });
+      }
+    });
+    if (!g.length) { GlossList = []; GlossMap = null; return; }
     GlossList = g;
     GlossMap = {};
     g.forEach(function (e) {
@@ -1096,22 +1154,66 @@
   function openKw(term, anchor) {
     var k = kwData(term);
     var esc = C.escapeHtml;
+    var empty = !(k.definition || k.examPoint || k.pitfall || k.extra);
     function row(label, cls, val) {
       return '<div class="kw-row"><span class="kw-label ' + cls + '">' + label + '</span>' +
         '<span class="kw-val">' + (val ? esc(val) : '<span class="na">暂未提供</span>') + '</span></div>';
     }
     el.kwpop.innerHTML =
       '<h4>' + esc(k.term) + '<button class="close" data-close="1" aria-label="关闭">✕</button></h4>' +
+      (empty ? '<div class="kw-empty">题库里没有这个词条。补一条吧，只存在本机浏览器，导出题库时可带走。</div>' : '') +
       row('定义', 'l1', k.definition) +
       row('考点', 'l2', k.examPoint) +
       row('易错点', 'l3', k.pitfall) +
-      row('拓展', 'l4', k.extra);
+      row('拓展', 'l4', k.extra) +
+      '<div class="kw-foot"><button class="kw-edit" data-kwedit="' + esc(k.term) + '">' +
+      (empty ? '＋ 补充这条释义' : '编辑释义') + '</button></div>';
 
     el.kwpop.hidden = false;
     el.kwpop.style.visibility = 'hidden';
     placeKw(anchor);
     el.kwpop.style.visibility = 'visible';
     App.kwOpen = term;
+  }
+
+  /* 词条编辑态：四项可选填，保存进本机词条库 */
+  function openKwEdit(term) {
+    var k = kwData(term);
+    var esc = C.escapeHtml;
+    function field(label, key, val) {
+      return '<label class="kw-ef"><span>' + label + '</span>' +
+        '<textarea data-kwk="' + key + '" rows="' + (key === 'definition' ? 4 : 2) + '">' +
+        esc(val || '') + '</textarea></label>';
+    }
+    el.kwpop.innerHTML =
+      '<h4>' + esc(k.term) + '<button class="close" data-close="1" aria-label="关闭">✕</button></h4>' +
+      field('定义', 'definition', k.definition) +
+      field('考点', 'examPoint', k.examPoint) +
+      field('易错点', 'pitfall', k.pitfall) +
+      field('拓展', 'extra', k.extra) +
+      '<div class="kw-foot">' +
+      '<button class="kw-save" data-kwsave="' + esc(k.term) + '">保存到本机</button>' +
+      '<button class="kw-cancel" data-kwcancel="' + esc(k.term) + '">取消</button>' +
+      '</div>';
+    App.kwOpen = term;
+  }
+
+  function saveKwEdit(term, box, anchor) {
+    var o = { definition: '', examPoint: '', pitfall: '', extra: '' };
+    Array.prototype.forEach.call(box.querySelectorAll('[data-kwk]'), function (t) {
+      o[t.getAttribute('data-kwk')] = t.value.trim();
+    });
+    if (!(o.definition || o.examPoint || o.pitfall || o.extra)) {
+      delete UserGloss[term];
+    } else {
+      UserGloss[term] = o;
+    }
+    saveUserGloss();
+    initGloss();
+    toast('释义已存到本机');
+    openKw(term, anchor || box);
+    var q = current();
+    if (q) renderAnalysis(q);
   }
 
   function placeKw(anchor) {
@@ -1551,7 +1653,25 @@
     });
 
     el.kwpop.addEventListener('click', function (e) {
+      var ed = e.target.closest('[data-kwedit]');
+      if (ed) { openKwEdit(ed.getAttribute('data-kwedit')); return; }
+      var sv = e.target.closest('[data-kwsave]');
+      if (sv) {
+        saveKwEdit(sv.getAttribute('data-kwsave'), el.kwpop, sv);
+        return;
+      }
+      var cn = e.target.closest('[data-kwcancel]');
+      if (cn) { openKw(cn.getAttribute('data-kwcancel'), cn); return; }
       if (e.target.closest('[data-close]')) closeKw();
+    });
+
+    /* 选项分点解析的筛选 */
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('.oa-f-btn') : null;
+      if (!b) return;
+      App.view.oaFilter = b.getAttribute('data-oaf') || 'all';
+      var cq = current();
+      if (cq) renderOptAnalysis(cq);
     });
 
     document.addEventListener('click', function (e) {

@@ -9,6 +9,7 @@ desktop/
 *.bak
 *.bak_*
 _*.png
+_*.html
 更新日志.docx
 
 # 系统
