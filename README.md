@@ -188,6 +188,16 @@ QuizApp.replaceBank(list, name)       // 代码方式整体替换
 - localStorage 键名：`quizapp.data.v2`（进度/错题/收藏/设置）、`quizapp.bank.v3`（导入的题库）、`quizapp.userGloss.v1`（自定义词条）、`quizapp.hint.sample.v1`（示例提示条关闭状态）。
 - 没有任何网络请求，没有埋点，没有账号体系。换浏览器或清缓存 = 数据清零，重要题库请自己留一份 JSON。
 
+## 相关项目
+
+同系列的独立小工具，每个都能单独用：
+
+| 项目 | 干什么 |
+| --- | --- |
+| [quiz-core](https://github.com/MJJ01282007/quiz-core) | 题库引擎内核：校验/判分/解析拆分/关键词/统计 |
+
+本项目的定位：题库刷题引擎：导入题库、判分、解析、错题本（纯前端）。
+
 ## License
 
 MIT
